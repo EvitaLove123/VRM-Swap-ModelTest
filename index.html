@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Aster VRM Swap Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0d14;--panel:#141824;--panel2:#1b2130;--line:#2a3144;--muted:#8d98ae;--text:#edf1fa;--accent:#9a8cff;--cyan:#71d9e8;--good:#76d9b0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,system-ui,-apple-system,sans-serif;min-height:100vh}
+header{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--line);background:#10131d;position:sticky;top:0;z-index:4}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:.2px}.logo{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,#a99cff,#66dce7);display:grid;place-items:center;color:#10131d;font-weight:900}
+.pill{font-size:11px;color:var(--cyan);border:1px solid #31515c;border-radius:20px;padding:4px 8px}
+main{max-width:1400px;margin:auto;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px}
+.workspace{min-width:0}.stage{height:min(57vh,570px);min-height:330px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#252b3d,#10131d 70%);position:relative}
+#view{width:100%;height:100%;display:block}.stagebar{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;pointer-events:none}.stagebar span{background:#10131ddd;border:1px solid #343c50;border-radius:8px;padding:6px 9px;font-size:11px;color:#c4cce0}
+.drop-hint{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;color:var(--muted);gap:8px}.drop-hint b{color:var(--text);font-size:17px}.drop-hint.hidden{display:none}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.slot,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;min-width:0}
+.slothead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.slothead strong{font-size:13px}.slothead small{color:var(--muted)}
+.filebtn,button,select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid #343d53;border-radius:9px;padding:9px 11px}
+.filebtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;width:100%;font-size:12px}.filebtn input{display:none}
+.filename{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:8px}
+.actions{display:flex;gap:8px;margin-top:12px}.actions button{flex:1}.primary{background:#7568d8;border-color:#9386f4;font-weight:700}.secondary{background:#1c2932;border-color:#31515c;color:#a8eaf0}
+.side{display:flex;flex-direction:column;gap:12px}.panel h3{font-size:13px;margin:0 0 12px}.tabs{display:flex;gap:5px;flex-wrap:wrap}.tab{font-size:11px;padding:7px 9px;border-radius:8px;background:#1a2030;border:1px solid var(--line);color:var(--muted);cursor:pointer}.tab.active{background:#302b50;border-color:#786bd2;color:#e4deff}
+.meshlist{max-height:290px;overflow:auto;display:flex;flex-direction:column;gap:5px;margin-top:10px}.meshrow{display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;background:#101520;border:1px solid transparent;cursor:pointer}.meshrow.selected{border-color:var(--accent);background:#25213c}.meshrow input{accent-color:var(--accent)}.meshname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}.tag{margin-left:auto;font-size:9px;color:var(--muted);white-space:nowrap}
+.empty{font-size:11px;color:var(--muted);line-height:1.5;padding:12px;background:#101520;border-radius:9px}
+.notice{font-size:11px;line-height:1.55;color:#c6cde0;background:#211f32;border:1px solid #474064;border-radius:10px;padding:10px}.notice b{color:#e5ddff}
+.status{font-size:11px;color:var(--muted);line-height:1.5;margin-top:8px;min-height:30px}.footer{max-width:1400px;margin:0 auto;padding:0 14px 18px;color:#657087;font-size:10px}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:850px){main{grid-template-columns:1fr;padding:10px;gap:10px}.stage{height:48vh;min-height:280px}.side{display:grid;grid-template-columns:1fr 1fr}.side .panel:first-child{grid-column:1/-1}.meshlist{max-height:210px}}
+@media(max-width:520px){header{height:52px;padding:0 11px}.brand{font-size:13px}.pill{font-size:9px}.slots{gap:8px}.slot{padding:10px}.side{display:flex}.stage{min-height:260px}.slothead{align-items:flex-start;gap:4px;flex-direction:column}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","@pixiv/three-vrm":"https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.3.0/lib/three-vrm.module.js"}}
+</script>
+</head>
+<body>
+<header><div class="brand"><div class="logo">A</div><span>Aster VRM Swap Studio</span></div><span class="pill">VRM 0.x / 1.0 · Preview build</span></header>
+<main>
+<section class="workspace">
+ <div class="stage"><canvas id="view"></canvas><div class="stagebar"><span>3D PREVIEW · DRAG TO ORBIT</span><span id="modelCount">0 / 2 MODELS</span></div><div class="drop-hint" id="dropHint"><b>Load two VRM models</b><span>Choose Model A and Model B below to begin</span></div></div>
+ <div class="slots">
+  <div class="slot"><div class="slothead"><strong>MODEL A</strong><small>Source / Target</small></div><label class="filebtn">＋ Import VRM A<input id="fileA" type="file" accept=".vrm,model/gltf-binary"></label><div class="filename" id="nameA">No model loaded</div></div>
+  <div class="slot"><div class="slothead"><strong>MODEL B</strong><small>Source / Target</small></div><label class="filebtn">＋ Import VRM B<input id="fileB" type="file" accept=".vrm,model/gltf-binary"></label><div class="filename" id="nameB">No model loaded</div></div>
+ </div>
+ <div class="actions"><button id="resetView">Reset camera</button><button class="secondary" id="stageSwap" disabled>⇄ Stage selected swap</button></div>
+ <div class="status" id="status">Ready. Import two VRM files to inspect their meshes.</div>
+</section>
+<aside class="side">
+ <div class="panel"><h3>Part selection</h3><div class="tabs" id="categoryTabs">
+  <button class="tab active" data-cat="All">All</button><button class="tab" data-cat="Head">Head</button><button class="tab" data-cat="Body">Body</button><button class="tab" data-cat="Hair">Hair</button><button class="tab" data-cat="Clothes">Clothes</button><button class="tab" data-cat="Accessories">Accessories</button>
+ </div><div style="display:flex;gap:7px;margin-top:10px"><select id="whichModel" style="flex:1"><option value="A">Model A meshes</option><option value="B">Model B meshes</option></select><select id="meshSearchMode" aria-label="Mesh filter"><option value="all">All meshes</option><option value="skinned">Skinned only</option></select></div><div class="meshlist" id="meshList"><div class="empty">Meshes will appear here after a model is loaded.</div></div></div>
+ <div class="panel"><h3>Swap queue</h3><div class="empty" id="queue">Select a mesh from each model to prepare a pair.</div><button id="clearQueue" style="width:100%;margin-top:9px">Clear selection</button></div>
+ <div class="notice"><b>Important — safe preview stage</b><br>This build loads VRM files and inspects mesh parts. A real cross-avatar swap needs Humanoid bone mapping and skin-weight remapping. The preview build does not claim to retarget or export swapped meshes yet; it will not modify your original files.</div>
+</aside>
+</main>
+<div class="footer">Aster VRM Swap Studio · Runs locally in your browser. Files are not uploaded to a server. Large VRM files may take time to load on mobile.</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { VRMLoaderPlugin } from '@pixiv/three-vrm';
+
+const canvas=document.querySelector('#view');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();scene.background=null;
+const camera=new THREE.PerspectiveCamera(32,1,.1,100);camera.position.set(0,1.45,6.8);
+const controls=new OrbitControls(camera,canvas);controls.target.set(0,1,0);controls.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x55566f,2.1));
+const key=new THREE.DirectionalLight(0xffffff,2.3);key.position.set(2,5,4);scene.add(key);
+const floor=new THREE.GridHelper(8,16,0x343b53,0x242a3b);floor.position.y=-.02;scene.add(floor);
+const slots={A:null,B:null};let activeCat='All';let selected={A:null,B:null};let objectRows=[];
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+function setStatus(s){document.querySelector('#status').textContent=s}
+function categorize(n){const s=n.toLowerCase();if(/hair|bang|fringe|ponytail|twin.?tail|髪|前髪/.test(s))return'Hair';if(/cloth|dress|shirt|skirt|pants|shoe|sock|sleeve|coat|衣装|服/.test(s))return'Clothes';if(/head|face|eye|mouth|teeth|tongue|ear|頭|顔/.test(s))return'Head';if(/access|ribbon|bow|tail|wing|hat|glasses|earring|ring|bag|角|羽/.test(s))return'Accessories';if(/body|arm|leg|hand|foot|skin|torso|chest|hips|身体/.test(s))return'Body';return'Other'}
+function disposeSlot(k){const x=slots[k];if(!x)return;scene.remove(x.root);URL.revokeObjectURL(x.url);slots[k]=null;selected[k]=null}
+async function loadModel(k,file){setStatus('Loading '+file.name+'…');disposeSlot(k);const url=URL.createObjectURL(file);try{const loader=new GLTFLoader();loader.register(p=>new VRMLoaderPlugin(p));const gltf=await loader.loadAsync(url);const vrm=gltf.userData.vrm;if(!vrm)throw new Error('No VRM extension found. Please choose a valid .vrm file.');vrm.scene.position.x=k==='A'?-0.9:0.9;vrm.scene.scale.setScalar(.85);scene.add(vrm.scene);slots[k]={vrm,root:vrm.scene,url,name:file.name,meshes:[]};vrm.scene.traverse(o=>{if(o.isMesh)slots[k].meshes.push(o)});document.querySelector('#name'+k).textContent=file.name+' · '+slots[k].meshes.length+' meshes';document.querySelector('#modelCount').textContent=(slots.A?1:0)+(slots.B?1:0)+' / 2 MODELS';document.querySelector('#dropHint').classList.toggle('hidden',!!(slots.A||slots.B));renderMeshList();updateQueue();setStatus(k+' loaded: '+slots[k].meshes.length+' meshes.');}catch(e){URL.revokeObjectURL(url);setStatus('Load failed: '+e.message);console.error(e)}}
+document.querySelector('#fileA').addEventListener('change',e=>e.target.files[0]&&loadModel('A',e.target.files[0]));
+document.querySelector('#fileB').addEventListener('change',e=>e.target.files[0]&&loadModel('B',e.target.files[0]));
+function renderMeshList(){const k=document.querySelector('#whichModel').value,box=document.querySelector('#meshList'),slot=slots[k];box.innerHTML='';if(!slot){box.innerHTML='<div class="empty">Load Model '+k+' to inspect its meshes.</div>';return}let rows=slot.meshes.map((m,i)=>({m,i,cat:categorize(m.name||'Mesh '+i)})).filter(x=>(activeCat==='All'||x.cat===activeCat)&&(document.querySelector('#meshSearchMode').value!=='skinned'||x.m.isSkinnedMesh));objectRows=rows;if(!rows.length){box.innerHTML='<div class="empty">No meshes match this filter.</div>';return}for(const x of rows){const el=document.createElement('label');el.className='meshrow'+(selected[k]===x.m?' selected':'');el.innerHTML='<input type="radio" name="meshPick" '+(selected[k]===x.m?'checked':'')+'><span class="meshname"></span><span class="tag">'+(x.m.isSkinnedMesh?'SKIN':'MESH')+' · '+x.cat+'</span>';el.querySelector('.meshname').textContent=x.m.name||('Mesh '+x.i);el.addEventListener('click',()=>{selected[k]=x.m;renderMeshList();updateQueue()});box.appendChild(el)}}
+function updateQueue(){const q=document.querySelector('#queue'),a=selected.A,b=selected.B;if(a||b){q.textContent='A: '+(a?.name||'Not selected')+'  ⇄  B: '+(b?.name||'Not selected');}else q.textContent='Select a mesh from each model to prepare a pair.';document.querySelector('#stageSwap').disabled=!(a&&b)}
+document.querySelector('#whichModel').addEventListener('change',renderMeshList);document.querySelector('#meshSearchMode').addEventListener('change',renderMeshList);
+document.querySelector('#categoryTabs').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;activeCat=b.dataset.cat;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));renderMeshList()});
+document.querySelector('#clearQueue').addEventListener('click',()=>{selected={A:null,B:null};renderMeshList();updateQueue();setStatus('Selection cleared.')});
+document.querySelector('#stageSwap').addEventListener('click',()=>{if(!selected.A||!selected.B)return;setStatus('Pair prepared: '+(selected.A.name||'Mesh A')+' ⇄ '+(selected.B.name||'Mesh B')+'. Rig retargeting is not enabled in this preview build.');});
+document.querySelector('#resetView').addEventListener('click',()=>{camera.position.set(0,1.45,6.8);controls.target.set(0,1,0);controls.update()});
+</script>
+</body></html>
